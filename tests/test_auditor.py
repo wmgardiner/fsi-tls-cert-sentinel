@@ -63,5 +63,22 @@ class TestTlsAuditor(unittest.TestCase):
         self.assertEqual([f.rule_id for f in findings], ["TLS-ISSUER-001"])
 
 
+    def test_strict_tls13_flags_tls12_only(self) -> None:
+        now = datetime(2026, 11, 26, tzinfo=timezone.utc)
+        endpoints = [
+            {
+                "endpoint": "tls12.bank.example:443",
+                "not_after": "2027-06-01T00:00:00Z",
+                "protocols": ["TLS 1.2"],
+                "key_type": "RSA",
+                "key_bits": 2048,
+                "signature_algorithm": "sha256WithRSAEncryption",
+                "key_exchange": ["X25519MLKEM768"],
+            }
+        ]
+        findings = audit_inventory(endpoints, now=now, strict_tls13=True)
+        self.assertEqual([f.rule_id for f in findings], ["TLS-PROTO-002"])
+
+
 if __name__ == "__main__":
     unittest.main()
