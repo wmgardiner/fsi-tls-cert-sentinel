@@ -122,6 +122,17 @@ def audit_endpoint(
             )
         )
 
+    if entry.get("self_signed", False):
+        findings.append(
+            AuditFinding(
+                "TLS-ISSUER-001",
+                endpoint,
+                "high",
+                "Endpoint presents a self-signed certificate instead of a trusted CA chain.",
+                "PCI-DSS v4.0 4.2.1 / APRA CPS 234",
+            )
+        )
+
     return findings
 
 
