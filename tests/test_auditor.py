@@ -45,5 +45,23 @@ class TestTlsAuditor(unittest.TestCase):
         self.assertEqual(summary["readiness_percent"], 50.0)
 
 
+    def test_self_signed_cert_is_flagged(self) -> None:
+        now = datetime(2026, 11, 26, tzinfo=timezone.utc)
+        endpoints = [
+            {
+                "endpoint": "internal-test.bank.example:443",
+                "not_after": "2027-06-01T00:00:00Z",
+                "protocols": ["TLS 1.3"],
+                "key_type": "ECDSA",
+                "key_bits": 256,
+                "signature_algorithm": "ecdsa-with-SHA256",
+                "key_exchange": ["X25519MLKEM768"],
+                "self_signed": True,
+            }
+        ]
+        findings = audit_inventory(endpoints, now=now)
+        self.assertEqual([f.rule_id for f in findings], ["TLS-ISSUER-001"])
+
+
 if __name__ == "__main__":
     unittest.main()
