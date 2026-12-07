@@ -31,6 +31,7 @@ def audit_endpoint(
     entry: Dict[str, Any],
     now: datetime | None = None,
     warn_days: int = 30,
+    strict_tls13: bool = False,
 ) -> List[AuditFinding]:
     """Audit a single TLS endpoint inventory record against FSI baselines."""
     now = now or datetime.now(timezone.utc)
@@ -122,6 +123,17 @@ def audit_endpoint(
             )
         )
 
+    if strict_tls13 and "TLS 1.3" not in protocols:
+        findings.append(
+            AuditFinding(
+                "TLS-PROTO-002",
+                endpoint,
+                "high",
+                "Strict TLS 1.3 mode enabled, but endpoint does not advertise TLS 1.3.",
+                "NIST SP 800-52r2 / DORA",
+            )
+        )
+
     if entry.get("self_signed", False):
         findings.append(
             AuditFinding(
@@ -140,11 +152,12 @@ def audit_inventory(
     endpoints: List[Dict[str, Any]],
     now: datetime | None = None,
     warn_days: int = 30,
+    strict_tls13: bool = False,
 ) -> List[AuditFinding]:
     """Audit a full list of TLS endpoint records."""
     all_findings: List[AuditFinding] = []
     for entry in endpoints:
-        all_findings.extend(audit_endpoint(entry, now=now, warn_days=warn_days))
+        all_findings.extend(audit_endpoint(entry, now=now, warn_days=warn_days, strict_tls13=strict_tls13))
     return all_findings
 
 
